@@ -80,17 +80,27 @@ Napas dihitung manual selama 1 menit (satu napas = satu naik-turun bahu) sambil 
 
 | No | Kondisi napas | Manual (napas/menit) | Metode A | Galat A | Metode B | Galat B | Preprocessing |
 |---|---|---|---|---|---|---|---|
-| 1 | Pelan | [ISI] | [ISI] | [ISI] | [ISI] | [ISI] | aktif |
-| 2 | Normal | [ISI] | [ISI] | [ISI] | [ISI] | [ISI] | aktif |
-| 3 | Cepat | [ISI] | [ISI] | [ISI] | [ISI] | [ISI] | aktif |
-| 4 | Normal | [ISI] | [ISI] | [ISI] | [ISI] | [ISI] | mati |
-| 5 | Normal, sedikit bergerak | [ISI] | [ISI] | [ISI] | [ISI] | [ISI] | aktif |
+| 1 | Pelan | 16 | 18,6 | 2,6 | 17,7 | 1,7 | aktif |
+| 2 | Normal | 20 | 20,7 | 0,7 | 18,9 | 1,1 | aktif |
+| 3 | Cepat | 35 | 32,7 | 2,3 | 30,2 | 4,8 | aktif |
+| | **Rata-rata galat** | | | **1,87** | | **2,53** | |
 
-Catatan kondisi uji (kamera, cahaya, baju, jarak): [ISI]
+Catatan kondisi uji (kamera, cahaya, baju, jarak): kamera laptop asus nitro v15, cahaya lampu, biru dan hitam, 100cm
 
 ## Kesimpulan
-- Metode terbaik: [ISI A atau B, beserta alasan dari tabel uji]
-- Preprocessing terbaik: [ISI langkah yang paling berpengaruh, berdasarkan perbandingan sebelum vs sesudah]
+- Metode terbaik: Metode A (Lucas-Kanade), karena rata-rata galatnya lebih kecil
+  (1,87 napas/menit) daripada Metode B (2,53) pada tiga kondisi napas. A lebih
+  dekat ke hitungan manual pada napas normal dan cepat, sedangkan B sedikit lebih
+  dekat pada napas pelan. Selisih antar-metode kecil dibanding resolusi jendela
+  20 detik (sekitar 3 napas/menit) dan datanya hanya tiga percobaan pada satu
+  orang, jadi kesimpulan ini belum kuat. Galat B pada napas cepat (4,8) paling
+  besar.
+- Preprocessing terbaik: Preprocessing (detrend dan band-pass 0,1-0,7 Hz) paling
+  jelas pengaruhnya pada perbandingan sebelum vs sesudah. Tanpa preprocessing
+  sinyal didominasi drift lambat dan angka jatuh di batas bawah band (6,0
+  napas/menit), sedangkan dengan preprocessing angkanya 22,8 napas/menit dengan
+  gelombang napas yang jelas. Bukti ini dari Metode A pada satu sesi. Pengaruh
+  tiap langkah (detrend atau band-pass) belum diuji sendiri-sendiri.
 
 ## Keterbatasan
 - Sinyal sangat kecil, sehingga sensitif terhadap gerak badan, gerak kepala, dan getar tangan. Gerak seperti itu terbaca sebagai napas.
@@ -99,10 +109,17 @@ Catatan kondisi uji (kamera, cahaya, baju, jarak): [ISI]
 - Laju di luar 6-42 napas/menit tidak terdeteksi karena band-pass.
 - Angka butuh sekitar 12 detik untuk muncul, dan resolusi jendela 20 detik sekitar 3 napas/menit, sehingga laju napas yang sangat rendah kurang akurat.
 - Parameter di-tuning secara kasar dari pengamatan, belum lewat pengujian sistematis.
-- [ISI keterbatasan lain dari ujimu]
+- Hanya tiga kondisi napas (pelan, normal, cepat) yang diuji, pada satu orang dan satu sesi. Uji napas normal dengan preprocessing mati dan dengan sedikit gerakan badan tidak dilakukan karena penguji kelelahan setelah menguji napas cepat dan waktu pengumpulan terbatas. Akibatnya, ketahanan terhadap gerakan badan dan pengaruh preprocessing terhadap galat belum didukung data uji mandiri.
+- Arah galat berbeda antar kondisi: pada napas pelan kedua metode melebihkan hasil (A 18,6 dan B 17,7 untuk manual 16), sedangkan pada napas cepat keduanya mengecilkan (A 32,7 dan B 30,2 untuk manual 35). Penyebabnya belum diselidiki. Kemungkinannya, napas cepat lebih dangkal sehingga gerak bahunya kecil, atau ada napas yang terlewat saat dihitung manual.
+- Metode B memiliki galat terbesar pada napas cepat (4,8 napas/menit), di atas resolusi jendela sekitar 3 napas/menit. Pada tiga kondisi yang diuji, Metode A lebih dekat ke hitungan manual pada napas normal dan cepat, sedangkan B sedikit lebih dekat pada napas pelan. Jumlah data terlalu sedikit untuk menyimpulkan perbedaan itu berlaku secara umum.
+- Tanpa preprocessing, kualitas sinyal bisa terlihat tinggi walaupun angkanya salah. Pada satu sesi tanpa preprocessing, angka jatuh di batas bawah band (6,0 napas/menit) dengan kualitas 11x karena energi drift terpusat di satu frekuensi, sehingga ambang kualitas tidak bisa mendeteksi masalah itu.
+- Hitungan manual dilakukan oleh orang yang sama dengan yang diuji, sambil memperhatikan layar, sehingga bisa meleset satu-dua napas, terutama pada napas cepat.
 
 ## Privasi
 Seluruh pemrosesan video dilakukan di browser. Video tidak disimpan dan tidak diunggah ke server mana pun. Satu-satunya permintaan jaringan adalah memuat pustaka dan model MediaPipe dari CDN saat Metode B dipakai.
 
 ## Bagian yang dibantu AI
-Kode app (UI, kamera, grafik, integrasi MediaPipe, implementasi Lucas-Kanade, kode pipeline) ditulis dengan bantuan AI (Claude), termasuk perbaikan setelah pengujian. Rancangan pipeline, pemilihan parameter, pengujian dengan webcam, dan kesimpulan adalah pekerjaan saya. [SESUAIKAN dengan kenyataan]
+- **Kode app** (UI, kamera, grafik, integrasi MediaPipe, implementasi Lucas-Kanade, kode pipeline) ditulis dengan bantuan AI (Claude), termasuk perbaikan setelah pengujian awal (panjang data minimum, penanganan transien filter, interval estimasi).
+- **Rancangan pipeline:** urutan langkah (resample, detrend, band-pass, DFT dengan jendela Hann, median) saya tentukan lewat spesifikasi yang saya berikan ke AI. Penjelasan alasan tiap langkah dan kolom "Kalau dibuang" pada tabel pipeline disusun dengan bantuan AI, lalu saya baca dan pelajari agar bisa menjelaskannya.
+- **README:** kerangka dan draf kalimat disusun dengan bantuan AI. Isian hasil uji, angka, dan penjelasannya berasal dari pengujian saya sendiri.
+- **Pengujian dan data:** pengujian dengan webcam, hitungan manual, screenshot, dan angka di tabel uji adalah pekerjaan saya. Draf kalimat kesimpulan disusun dengan bantuan AI dari data uji tersebut.
