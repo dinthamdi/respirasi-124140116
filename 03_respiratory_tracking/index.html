@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Respiratory Tracking dari Gerak Bahu</title>
+<style>
+:root{--bg:#e8eef0;--ink:#10212b;--mut:#4d6370;--acc:#0a7f8c;--hot:#d1495b;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--ink:#e6eef1;--mut:#9ab0bb;--acc:#3cc4d3;--hot:#ff7a8a;--card:#17262e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:1fr 1fr}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+h1{font-size:1.3rem;margin:0;grid-column:1/-1}.card{background:var(--card);border-radius:10px;padding:12px}
+canvas{width:100%;display:block;border-radius:6px;background:#000}#g{background:var(--card);border:1px solid var(--mut)}
+#bpm{font-size:4rem;font-weight:700;color:var(--acc);line-height:1}#st{color:var(--mut);min-height:3em}
+button,label{font:inherit}button{padding:8px 14px;border-radius:6px;border:1px solid var(--acc);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--acc);color:#fff}button:focus-visible{outline:3px solid var(--hot)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}small{color:var(--mut)}
+</style></head><body><main>
+<h1>Respiratory Tracking dari Gerak Bahu</h1>
+<section class="card">
+<canvas id="v" width="640" height="480"></canvas>
+<div class="row"><button id="go">Nyalakan kamera</button>
+<button id="mA" class="on">Metode A: klasik (Lucas-Kanade)</button><button id="mB">Metode B: pose (MediaPipe)</button></div>
+<label><input type="checkbox" id="pp" checked> Preprocessing aktif (detrend + band-pass 0,1-0,7 Hz)</label>
+<p><small>Petunjuk: duduk tegak 60-100 cm dari kamera, kepala dan kedua bahu terlihat penuh, cahaya cukup, tahan gerakan badan dan tangan. Metode A: seret mouse di video untuk memilih kotak ROI di sekitar tepi bahu (pakai baju kontras dengan latar).</small></p>
+</section>
+<section class="card">
+<div>Laju napas</div><div id="bpm">--</div><div>napas per menit</div>
+<p id="st">Kamera belum dinyalakan.</p>
+<canvas id="g" width="640" height="220"></canvas>
+<small>Grafik sinyal napas, 30 detik terakhir. Satu gelombang = satu napas. Privasi: video diproses di browser dan tidak dikirim ke mana pun.</small>
+</section></main>
+<script type="module" src="js/app.js"></script></body></html>
