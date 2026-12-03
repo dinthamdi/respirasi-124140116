@@ -60,10 +60,21 @@ Semua parameter ada sebagai konstanta di bagian atas `js/app.js`.
 ## Bukti preprocessing (sebelum vs sesudah)
 Pada napas yang sama, matikan lalu nyalakan kotak "Preprocessing aktif" (kalau mati, sinyal hanya dikurangi rata-ratanya).
 
-- Sebelum: ![sebelum](img/sebelum.png), laju terbaca: [ISI]
-- Sesudah: ![sesudah](img/sesudah.png), laju terbaca: [ISI]
-- Pengaruh preprocessing pada grafik dan angka: [ISI]
-
+- Sebelum (preprocessing mati):
+  ![sebelum](img/sebelum.png)
+  Laju terbaca: 6,0 napas/menit, kualitas sinyal 11x
+- Sesudah (preprocessing aktif):
+  ![sesudah](img/sesudah.png)
+  Laju terbaca: 22,8 napas/menit, kualitas sinyal 5x
+- Pengaruh preprocessing pada grafik dan angka: Tanpa preprocessing, grafik
+  didominasi tren naik yang lambat (drift) sehingga puncak spektrum jatuh di
+  batas bawah band, 0,1 Hz atau 6 napas/menit, dan angka tidak mencerminkan
+  napas. Kualitas 11x tinggi karena energi drift terpusat di satu frekuensi,
+  bukan karena sinyalnya bersih. Dengan preprocessing, tren dibuang oleh detrend
+  dan band-pass, gelombang napas muncul di sekitar nol, dan angka berubah
+  menjadi 22,8 napas/menit. Kedua screenshot memakai ROI yang sama, tetapi
+  diambil pada saat yang berbeda dalam satu sesi, sehingga bukan napas yang
+  persis sama. Hitungan manualku: 22 napas/menit.
 ## Uji mandiri
 Napas dihitung manual selama 1 menit (satu napas = satu naik-turun bahu) sambil app berjalan, lalu angka app dicatat pada akhir menit itu. Galat = |angka app - manual| dalam napas/menit.
 
